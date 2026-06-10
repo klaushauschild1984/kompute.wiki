@@ -1,1 +1,23 @@
-Welcome to the kompute wiki!
+Kompute is a Kotlin library for GPU compute shaders. It provides a high-level API for managing GPU resources, executing compute operations, and handling data transfers between CPU and GPU.
+
+## Setup
+
+- [[Backends]] — backend modules, LWJGL natives per OS, headless operation
+
+## API
+
+- [[Shader Sources]] — loading shaders from code, file, or classpath
+- [[Storage Buffer]] — primary data exchange between CPU and GPU
+- [[Uniform Buffer Object]] — read-only configuration data via std140 layout
+- [[Named Uniform]] — typed values passed by name (scalars, vectors, matrices)
+- [[Atomic Counter]] — thread-safe shared counters across parallel invocations
+- [[Image2D]] — GPU-side image generation via `image2D`
+- [[Reading Results]] — retrieving output after dispatch
+
+## Examples
+
+- [[Showcase]] — ready-to-run examples (Monte Carlo π, Mandelbrot)
+
+## Performance
+
+- [[Benchmarks]] — JMH benchmark results
