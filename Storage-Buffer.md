@@ -22,3 +22,14 @@ val inout  = StorageBuffer<FloatArray>(2).data(existing).asOutput()        // re
 - **Input** — data uploaded before dispatch, not read back
 - **Output** — allocated on the GPU, read back after dispatch
 - **Read-write** — data uploaded before dispatch and read back afterwards
+
+## Reading Results
+
+After dispatch, retrieve the result by passing the output buffer as a key:
+
+```kotlin
+val result = shader.dispatch(64, input, output)
+val data: FloatArray = result[output]
+```
+
+See [[Reading Results]] for all result types.
