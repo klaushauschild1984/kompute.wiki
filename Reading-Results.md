@@ -1,11 +1,15 @@
 # Reading Results
 
-After `dispatch()`, results are retrieved by passing the output object as a key into the result map:
+`ShaderResult` implements `AutoCloseable` — always use it in a `use {}` block to ensure GPU resources are released.
+
+After `dispatch()`, results are retrieved by passing the output object as a key inside the `use` block:
 
 ```kotlin
-val data: FloatArray       = result[output]    // StorageBuffer
-val count: Int             = result[counter]   // AtomicCounter
-val image: Image2DResult   = result[image2D]   // Image2D
+shader.dispatch(3, input, output, counter).use { result ->
+    val data: FloatArray       = result[output]    // StorageBuffer
+    val count: Int             = result[counter]   // AtomicCounter
+    val image: Image2DResult   = result[image2D]   // Image2D
+}
 ```
 
 Only objects declared as output are readable. Input-only `StorageBuffer` instances are not present in the result.
@@ -18,12 +22,15 @@ Kompute.openGL().use { openGL ->
     val output  = StorageBuffer<FloatArray>(1).size(3).asOutput()
     val counter = AtomicCounter(2)
 
-    val result = openGL
+    val (data, count) = openGL
         .shader(ShaderSource.Code(glslCode))
         .compile()
-        .use { it.dispatch(3, input, output, counter) }
+        .use { shader ->
+            shader.dispatch(3, input, output, counter)
+                .use { it[output] to it[counter] }
+        }
 
-    println(result[output].contentToString())
-    println(result[counter])
+    println(data.contentToString())
+    println(count)
 }
 ```
