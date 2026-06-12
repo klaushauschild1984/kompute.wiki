@@ -22,8 +22,8 @@ repositories {
 }
 
 dependencies {
-    implementation("com.github.klaushauschild1984.kompute:kompute-core:v0.8.0")
-    runtimeOnly("com.github.klaushauschild1984.kompute:kompute-opengl:v0.8.0")
+    implementation("com.github.klaushauschild1984.kompute:kompute-core:v0.9.0")
+    runtimeOnly("com.github.klaushauschild1984.kompute:kompute-opengl:v0.9.0")
 
     implementation(platform("org.lwjgl:lwjgl-bom:3.3.4"))
     runtimeOnly("org.lwjgl:lwjgl::natives-linux")       // or natives-windows
@@ -58,12 +58,12 @@ dependencies {
     <dependency>
         <groupId>com.github.klaushauschild1984.kompute</groupId>
         <artifactId>kompute-core</artifactId>
-        <version>v0.8.0</version>
+        <version>v0.9.0</version>
     </dependency>
     <dependency>
         <groupId>com.github.klaushauschild1984.kompute</groupId>
         <artifactId>kompute-opengl</artifactId>
-        <version>v0.8.0</version>
+        <version>v0.9.0</version>
         <scope>runtime</scope>
     </dependency>
     <dependency>
