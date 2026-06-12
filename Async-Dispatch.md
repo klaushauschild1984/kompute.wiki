@@ -6,7 +6,7 @@ The `kompute-coroutines` module provides asynchronous dispatch via Kotlin Corout
 
 ```kotlin
 dependencies {
-    implementation("com.github.klaushauschild1984.kompute:kompute-coroutines:v0.8.0")
+    implementation("com.github.klaushauschild1984.kompute:kompute-coroutines:v0.9.0")
 }
 ```
 
