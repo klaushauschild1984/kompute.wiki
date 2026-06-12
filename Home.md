@@ -13,6 +13,7 @@ Kompute is a Kotlin library for GPU compute shaders. It provides a high-level AP
 - [[Atomic Counter]] — thread-safe shared counters across parallel invocations
 - [[Image2D]] — GPU-side image generation via `image2D`
 - [[Reading Results]] — retrieving output after dispatch
+- [[Pipeline]] — multi-stage dispatch without CPU round-trips between stages
 - [[Async Dispatch]] — non-blocking dispatch via Kotlin Coroutines (`kompute-coroutines`)
 
 ## Examples
