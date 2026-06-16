@@ -21,16 +21,11 @@ dependencies {
 
 | Annotation       | Target     | Purpose                                                                 |
 |------------------|------------|-------------------------------------------------------------------------|
-| `@GpuStruct`     | class      | Marks a class for code generation; selects the memory layout standard   |
+| `@GpuStruct`     | class      | Marks a class for code generation                                       |
 | `@GpuField`      | property   | Marks a property for serialization; properties without it are skipped   |
 | `@Align(n)`      | class      | Declares the base alignment of a nested struct or array element type    |
 
-`@GpuStruct` accepts a `layout` parameter:
-
-```kotlin
-@GpuStruct(layout = Layout.STD140)  // default
-@GpuStruct(layout = Layout.STD430)
-```
+All three are pure marker annotations without parameters.
 
 ## Supported Field Types
 
@@ -86,6 +81,20 @@ val bytes = DirectionalLight(
 
 UniformBufferObject(0).data(bytes)
 ```
+
+### Layout selection
+
+The memory layout standard is chosen at the call site, not on the annotation. The generated `toByteArray()` accepts an optional `layout` parameter whenever the struct's memory layout actually differs between std140 and std430 — for example, when it contains a primitive array whose element stride diverges:
+
+```kotlin
+// UBO — std140 (default)
+val uboBytes = FloatBuffer(floatArrayOf(1f, 2f, 3f)).toByteArray()
+
+// SSBO — std430 (compact stride)
+val ssboBytes = FloatBuffer(floatArrayOf(1f, 2f, 3f)).toByteArray(Layout.STD430)
+```
+
+When both layouts produce identical output (e.g. a struct whose nested types all have `@Align(16)`), the processor generates a single `toByteArray()` without the parameter.
 
 The generated layout for `DirectionalLight` under std140:
 
