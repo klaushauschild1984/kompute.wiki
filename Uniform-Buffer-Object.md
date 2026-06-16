@@ -33,4 +33,4 @@ val data = ByteBuffer.allocate(Float.SIZE_BYTES * 4 + Float.SIZE_BYTES)
 UniformBufferObject(0).data(data)
 ```
 
-> A typed builder that handles std140 alignment automatically is planned — see [issue #9](https://github.com/klaushauschild1984/kompute/issues/9).
+> For automatic alignment handling, use `kompute-serialization` — see [[Gpu Struct Serialization]].
