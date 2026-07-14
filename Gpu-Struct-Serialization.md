@@ -1,6 +1,6 @@
 # GPU Struct Serialization
 
-The `kompute-serialization` module generates `toByteArray()` extension functions at compile time via [KSP](https://github.com/google/ksp). Annotate a Kotlin data class with `@GpuStruct` and its fields with `@GpuField` — the processor writes a correctly aligned `ByteArray` with no runtime reflection.
+The `kompute-serialization` module generates `toByteArray()`, `fromByteArray()`, and `sizeOf()` extension functions at compile time via [KSP](https://github.com/google/ksp). Annotate a Kotlin data class with `@GpuStruct` and its fields with `@GpuField` — the processor writes and reads a correctly aligned `ByteArray` with no runtime reflection.
 
 ## Dependency
 
@@ -10,8 +10,8 @@ plugins {
 }
 
 dependencies {
-    implementation("com.github.klaushauschild1984.kompute:kompute-serialization:v0.10.0")
-    ksp("com.github.klaushauschild1984.kompute:kompute-serialization-processor:v0.10.0")
+    implementation("com.github.klaushauschild1984.kompute:kompute-serialization:x.y.z")
+    ksp("com.github.klaushauschild1984.kompute:kompute-serialization-processor:x.y.z")
 }
 ```
 
@@ -19,24 +19,25 @@ dependencies {
 
 ## Annotations
 
-| Annotation       | Target     | Purpose                                                                 |
-|------------------|------------|-------------------------------------------------------------------------|
-| `@GpuStruct`     | class      | Marks a class for code generation                                       |
-| `@GpuField`      | property   | Marks a property for serialization; properties without it are skipped   |
-| `@Align(n)`      | class      | Declares the base alignment of a nested struct or array element type    |
+| Annotation      | Target   | Purpose                                                                          |
+|-----------------|----------|-----------------------------------------------------------------------------------|
+| `@GpuStruct`    | class    | Marks a class for code generation                                                |
+| `@GpuField`     | property | Marks a property for serialization; properties without it are skipped           |
+| `@Align(n)`     | class    | Declares the base alignment of a nested struct or array element type            |
+| `@FixedSize(n)` | property | Declares a statically-sized array field with `n` elements — may appear anywhere in the struct |
 
-All three are pure marker annotations without parameters.
+`@GpuField` and `@GpuStruct` are pure markers; `@Align` and `@FixedSize` each take an `Int` value.
 
 ## Supported Field Types
 
-| Kotlin type                 | GLSL equivalent | Notes                                              |
-|-----------------------------|-----------------|----------------------------------------------------|
-| `Int`                       | `int`           | 4 bytes, 4-byte aligned                            |
-| `Float`                     | `float`         | 4 bytes, 4-byte aligned                            |
-| `Boolean`                   | `bool`          | 4 bytes, 4-byte aligned                            |
-| `@GpuStruct` class          | struct          | Requires `@Align` on the nested class              |
-| `FloatArray` / `IntArray` / `BooleanArray` | array of scalars | Must be the last field; element count is runtime-dynamic |
-| `Array<T>` where `T : @GpuStruct` | array of structs | Must be the last field; `T` requires `@Align`  |
+| Kotlin type                                | GLSL equivalent  | Notes                                                                  |
+|---------------------------------------------|------------------|-------------------------------------------------------------------------|
+| `Int`                                       | `int`            | 4 bytes, 4-byte aligned                                                |
+| `Float`                                     | `float`          | 4 bytes, 4-byte aligned                                                |
+| `Boolean`                                   | `bool`           | 4 bytes, 4-byte aligned                                                |
+| `@GpuStruct` class                          | struct           | Requires `@Align` on the nested class                                 |
+| `FloatArray` / `IntArray` / `BooleanArray`  | array of scalars | Dynamically sized unless annotated with `@FixedSize(n)` — see [Array Fields](#array-fields) |
+| `Array<T>` where `T : @GpuStruct`           | array of structs | Same sizing rules as above; `T` requires `@Align`                     |
 
 ## Memory Layout Rules
 
@@ -84,7 +85,7 @@ UniformBufferObject(0).data(bytes)
 
 ### Layout selection
 
-The memory layout standard is chosen at the call site, not on the annotation. The generated `toByteArray()` accepts an optional `layout` parameter whenever the struct's memory layout actually differs between std140 and std430 — for example, when it contains a primitive array whose element stride diverges:
+The memory layout standard is chosen at the call site, not on the annotation. `toByteArray()`, `fromByteArray()`, and `sizeOf()` each accept an optional `layout` parameter whenever the struct's memory layout actually differs between std140 and std430 — for example, when it contains a primitive array whose element stride diverges:
 
 ```kotlin
 // UBO — std140 (default)
@@ -94,7 +95,7 @@ val uboBytes = FloatBuffer(floatArrayOf(1f, 2f, 3f)).toByteArray()
 val ssboBytes = FloatBuffer(floatArrayOf(1f, 2f, 3f)).toByteArray(Layout.STD430)
 ```
 
-When both layouts produce identical output (e.g. a struct whose nested types all have `@Align(16)`), the processor generates a single `toByteArray()` without the parameter.
+When both layouts produce identical output (e.g. a struct whose nested types all have `@Align(16)`), the processor generates a single overload without the parameter.
 
 The generated layout for `DirectionalLight` under std140:
 
@@ -108,9 +109,35 @@ The generated layout for `DirectionalLight` under std140:
 
 Total: 64 bytes.
 
+## Size and Deserialization
+
+`sizeOf()` is generated as an extension on `KClass<T>` rather than on an instance — there is no `this` to serialize, so the struct type is identified explicitly:
+
+```kotlin
+val size = DirectionalLight::class.sizeOf() // 64
+```
+
+`fromByteArray()` mirrors `toByteArray()` in reverse: it reads fields at their statically known offsets and constructs the target type via its primary constructor — every `@GpuField` must therefore be a primary constructor parameter, or the processor emits a compiler error.
+
+```kotlin
+val restored = bytes.fromByteArray(DirectionalLight::class)
+```
+
+If the struct ends in a dynamically sized (non-`@FixedSize`) array, `sizeOf()` additionally requires an `elementCount: Int` parameter, since there is no instance to read a length from:
+
+```kotlin
+val size = LightList::class.sizeOf(elementCount = 4)
+```
+
+`fromByteArray()` never needs this parameter — for a dynamic trailing array it derives the element count from the remaining byte array length instead.
+
 ## Array Fields
 
-Arrays are always dynamic in length — the `ByteArray` size is computed at runtime from the array's `.size`. An array field **must be the last field** in the struct; the processor emits a compile error otherwise.
+Array fields come in two flavors, mirroring GLSL's own std140/std430 distinction between an unsized array (`float data[];`) and a fixed-size array (`float data[16];`).
+
+### Dynamic arrays (unsized)
+
+`FloatArray`, `IntArray`, `BooleanArray`, or `Array<T>` without `@FixedSize` are dynamically sized — the array's length is only known at runtime, from `.size`.
 
 ```kotlin
 @GpuStruct
@@ -122,8 +149,35 @@ data class LightList(
 
 Generated buffer size expression: `4 + lights.size * <stride>`.
 
+Because the size is only known at runtime:
+
+- at most one field may be a dynamic array, and it **must be the last field** in the struct;
+- a struct shaped like this cannot be nested inside another `@GpuStruct` — neither as a plain field nor as an array element — since its total size isn't known at KSP-compile-time; the processor rejects this with a compiler error.
+
+### Fixed-size arrays (`@FixedSize`)
+
+Annotate an array field with `@FixedSize(n)` to declare its element count at compile time:
+
+```kotlin
+@GpuStruct
+@Align(16)
+class Particle(
+    @GpuField @FixedSize(8) val history: Array<Vector3f>,
+    @GpuField val velocity: Vector3f,
+)
+```
+
+With a declared length, the field has a real, compile-time-known size (`n * elementStride`), so:
+
+- it no longer needs to be the last field in the struct;
+- it can be nested inside another `@GpuStruct` — as a plain field or as an array element — as long as that struct itself has `@Align`;
+- `sizeOf()` returns a correct value directly, without an `elementCount` parameter;
+- the generated `toByteArray()` validates the array's actual length against `n` at runtime and throws `IllegalArgumentException` on mismatch, e.g. `Expected 8 elements for 'history', but was 7`.
+
+`fromByteArray()` always reconstructs exactly `n` elements, so no equivalent runtime check is needed on that side.
+
 ## Limitations
 
 - **Kotlin only** — KSP runs only on Kotlin sources; Java classes cannot be annotated.
-- **One array field** — only the last field may be an array; multiple arrays are not supported.
+- **One dynamic array field** — at most one field may be a dynamically sized (non-`@FixedSize`) array, and it must be the last field. `@FixedSize` arrays have no such restriction and may appear anywhere, including nested structs.
 - **No `vec2` / `vec4` built-in** — multi-component vectors must be modelled as nested `@GpuStruct` with an explicit `@Align`.

@@ -15,7 +15,7 @@ Kompute is a Kotlin library for GPU compute shaders. It provides a high-level AP
 - [[Reading Results]] — retrieving output after dispatch
 - [[Pipeline]] — multi-stage dispatch without CPU round-trips between stages
 - [[Async Dispatch]] — non-blocking dispatch via Kotlin Coroutines (`kompute-coroutines`)
-- [[Gpu Struct Serialization]] — compile-time `toByteArray()` with std140/std430 alignment (`kompute-serialization`)
+- [[Gpu Struct Serialization]] — compile-time `toByteArray()`/`fromByteArray()`/`sizeOf()` with std140/std430 alignment and fixed or dynamic array fields (`kompute-serialization`)
 
 ## Examples
 
