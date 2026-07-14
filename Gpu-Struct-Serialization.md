@@ -180,4 +180,3 @@ With a declared length, the field has a real, compile-time-known size (`n * elem
 
 - **Kotlin only** — KSP runs only on Kotlin sources; Java classes cannot be annotated.
 - **One dynamic array field** — at most one field may be a dynamically sized (non-`@FixedSize`) array, and it must be the last field. `@FixedSize` arrays have no such restriction and may appear anywhere, including nested structs.
-- **No `vec2` / `vec4` built-in** — multi-component vectors must be modelled as nested `@GpuStruct` with an explicit `@Align`.
