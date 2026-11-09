@@ -93,6 +93,8 @@ As in the OpenGL backend, `StorageBuffer` and `AtomicCounter` are **persistent**
 
 `UniformBufferObject` and `Image2D` are created per dispatch and released when the result is read or closed — always use the result in a `use {}` block, see [[Reading Results]].
 
+Because the buffers are persistent, a [[Pipeline]] works as with OpenGL: the intermediate buffers of the stages stay on the GPU.
+
 ## Device selection and diagnostics
 
 System properties, set as JVM arguments (`-Dname=value`):
