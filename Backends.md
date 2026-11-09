@@ -7,8 +7,9 @@ Kompute separates the API from its runtime backends. The `kompute-core` artifact
 | Module | Technology | Platforms |
 |---|---|---|
 | `kompute-opengl` | OpenGL 4.3 via LWJGL | Linux, Windows |
+| `kompute-vulkan` | Vulkan 1.3 via LWJGL | Linux, Windows, macOS (MoltenVK) |
 
-A Vulkan backend is planned and will add macOS support via MoltenVK.
+See [[Vulkan Backend]] for the Vulkan backend, including setup and the differences to OpenGL.
 
 ## OpenGL Backend
 
@@ -114,4 +115,4 @@ xvfb-run ./gradlew build
 
 `xvfb-run` starts a virtual X display, executes the given command, and shuts down the display afterwards. No real GPU is required — the virtual framebuffer satisfies LWJGL's display requirement and OpenGL rendering is handled by a software rasterizer (Mesa/llvmpipe).
 
-> **Note:** macOS is not supported by the OpenGL backend. OpenGL on macOS is capped at version 4.1; compute shaders require 4.3. macOS support is planned via the upcoming Vulkan backend.
+> **Note:** macOS is not supported by the OpenGL backend. OpenGL on macOS is capped at version 4.1; compute shaders require 4.3. Use the [[Vulkan Backend]] on macOS.

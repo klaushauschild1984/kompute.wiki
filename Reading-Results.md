@@ -23,7 +23,7 @@ Kompute.openGL().use { openGL ->
     val counter = AtomicCounter(2)
 
     val (data, count) = openGL
-        .shader(ShaderSource.Code(glslCode))
+        .shader(ShaderSource.Glsl.Code(glslCode))
         .compile()
         .use { shader ->
             shader.dispatch(3, input, output, counter)

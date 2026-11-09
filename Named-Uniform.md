@@ -2,6 +2,8 @@
 
 Named uniforms pass typed values by name directly to the shader — no binding index required. Unlike UBOs, they are declared as plain `uniform` variables in the shader source.
 
+> **Note:** Named uniforms are OpenGL-only. Vulkan has no lookup by name, use a [[Uniform Buffer Object]] with the [[Vulkan Backend]].
+
 ## Scalars
 
 Shader:

@@ -29,6 +29,8 @@ val image = Image2D(0).dimension(1024, 768).format(Image2D.Format.R8)  // graysc
 
 The GLSL format qualifier in the `layout` declaration must match the Kotlin `Format`.
 
+With the [[Vulkan Backend]], `R8` additionally needs the `shaderStorageImageExtendedFormats` device feature, which Kompute enables when the device supports it.
+
 ## Reading Results
 
 ```kotlin

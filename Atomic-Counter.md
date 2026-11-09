@@ -8,6 +8,16 @@ Atomic counters allow threads to increment a shared counter safely across parall
 layout(binding = 0) uniform atomic_uint hits;
 ```
 
+Vulkan has no `atomic_uint`. With the [[Vulkan Backend]] the counter is a storage buffer holding a single `uint`, incremented with an atomic operation:
+
+```glsl
+layout(std430, binding = 0) buffer Counter { uint hits; };
+
+void main() {
+    atomicAdd(hits, 1u);
+}
+```
+
 ## Kotlin
 
 ```kotlin

@@ -7,9 +7,9 @@ Storage buffers are the primary data exchange mechanism between CPU and GPU. The
 | Kotlin        | GLSL                               | Hint                                                                      |
 |---------------|------------------------------------|---------------------------------------------------------------------------|
 | `IntArray`    | `int` / `ivec*` / `uint` / `uvec*` |                                                                           |
-| `LongArray`   | `int64_t` / `uint64_t`             | Extension `#extension GL_ARB_gpu_shader_int64 : require` required in GLSL |
+| `LongArray`   | `int64_t` / `uint64_t`             | Extension `#extension GL_ARB_gpu_shader_int64 : require` required in GLSL (Vulkan: needs the `shaderInt64` feature) |
 | `FloatArray`  | `float` / `vec*` / `mat*`          |                                                                           |
-| `DoubleArray` | `double` / `dvec*`                 |                                                                           |
+| `DoubleArray` | `double` / `dvec*`                 | Vulkan: needs `shaderFloat64`, not available on macOS (Metal has no `double`) |
 | `ByteArray`   | struct                             | manual layout                                                             |
 
 ## Modes

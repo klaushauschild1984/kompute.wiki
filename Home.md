@@ -3,6 +3,7 @@ Kompute is a Kotlin library for GPU compute shaders. It provides a high-level AP
 ## Setup
 
 - [[Backends]] — backend modules, LWJGL natives per OS, headless operation
+- [[Vulkan Backend]] — Vulkan setup, shader differences to OpenGL, device selection, macOS
 
 ## API
 
