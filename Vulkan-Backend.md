@@ -107,6 +107,8 @@ System properties, set as JVM arguments (`-Dname=value`):
 
 The validation layer checks every Vulkan call and slows the backend down, so use it for development only. Install it with the `vulkan-validationlayers` package (Ubuntu) or the LunarG Vulkan SDK.
 
+In a checkout of Kompute, `./gradlew :kompute-vulkan:test -PvulkanValidation=true` runs the test suite with the layer enabled and fails every test during which the layer reports an error.
+
 ## Limits
 
 Before a dispatch, Kompute validates the work group counts, the image size and the storage and uniform buffer ranges against the limits of the device and throws a `KomputeConfigurationException` with the limit in the message.
