@@ -11,7 +11,7 @@ Kompute talks to the GPU through the driver, and drivers differ — in the suppo
 | macOS | Apple Paravirtual device, MoltenVK (virtualized runner) | Vulkan 1.3.350 | CI | all tests pass, `DoubleArray` is not available, see [[Vulkan Backend]] |
 | Ubuntu 24.04.5, kernel 6.17 | AMD Radeon 890M Graphics (RADV GFX1150, integrated), Mesa 25.2.8 | Vulkan 1.4.318 | manual | all tests pass |
 
-The Linux Vulkan CI job runs the tests with the Khronos validation layer (`VK_LAYER_KHRONOS_validation`), and a validation error fails the tests. A run with the layer on the AMD setup reported no validation messages either.
+The Vulkan tests run twice per setup: once with direct memory access where the device has memory for it, and once through staging buffers only (the Gradle task `testWithStaging`), so both paths are covered on every device. The Linux Vulkan CI job runs the tests with the Khronos validation layer (`VK_LAYER_KHRONOS_validation`), and a validation error fails the tests. A run with the layer on the AMD setup reported no validation messages either.
 
 ## OpenGL backend (`kompute-opengl`)
 

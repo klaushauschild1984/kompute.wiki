@@ -95,6 +95,18 @@ As in the OpenGL backend, `StorageBuffer` and `AtomicCounter` are **persistent**
 
 Because the buffers are persistent, a [[Pipeline]] works as with OpenGL: the intermediate buffers of the stages stay on the GPU.
 
+Closing the backend releases everything that belongs to it, including compiled shaders and results that were never closed and the persistent buffers. It is still good practice to close shaders and results yourself, because they hold GPU memory until then.
+
+## Performance
+
+A dispatch is kept cheap, because for small dispatches the submission to the GPU costs more than the shader:
+
+- the uploads, the dispatch and the readbacks of a dispatch share submissions, and all outputs of a result are read in one go
+- descriptor sets are reused as long as a dispatch binds the same persistent buffers (`StorageBuffer`, `AtomicCounter`), so loops that only use those are the cheapest case; a `UniformBufferObject` or an `Image2D` is created per dispatch and always needs a new descriptor set
+- on devices with unified memory, persistent buffers are accessed directly: reading their contents needs no submission at all, and uploads need no staging copy
+
+Whether the direct access is used depends on the memory types of the device, it is only used for memory that is device-local, host-visible and host-cached. Devices without such memory, e.g. discrete GPUs, are expected to keep the buffers in device memory and copy through staging buffers; this is not verified on a discrete GPU yet, see [[Tested Setups]]. Set `kompute.backend.vulkan.directAccess` to `false` to force staging.
+
 ## Device selection and diagnostics
 
 System properties, set as JVM arguments (`-Dname=value`):
@@ -104,6 +116,8 @@ System properties, set as JVM arguments (`-Dname=value`):
 | `kompute.backend.vulkan.device` | only devices whose name contains the value (case-insensitive) are considered; initialization fails if none match |
 | `kompute.backend.vulkan.dedicatedComputeQueue` | `true` prefers a compute queue family without graphics capabilities, falling back to a combined family |
 | `kompute.backend.vulkan.validation` | `true` enables the Khronos validation layer (`VK_LAYER_KHRONOS_validation`) and routes its messages to the logger; initialization fails if the layer is not installed |
+| `kompute.backend.vulkan.timeout` | the number of seconds to wait for the GPU to finish a submission, `0` or unset waits forever. When it elapses a `VulkanTimeoutException` is thrown, the backend is unusable afterwards and has to be closed. Meant to abort hung shaders |
+| `kompute.backend.vulkan.directAccess` | `true` by default. On devices with unified memory (e.g. integrated GPUs) persistent buffers are then read and written directly, without staging copies. `false` always uses staging buffers |
 
 The validation layer checks every Vulkan call and slows the backend down, so use it for development only. Install it with the `vulkan-validationlayers` package (Ubuntu) or the LunarG Vulkan SDK.
 
